@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <title>Compteur de Rebuts</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #2563eb;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #2563eb;
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:active {
+            background: #e5e7eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .counter-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .counter-display .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .counter-display .value {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .item-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-ref {
+            font-weight: 600;
+            color: #2563eb;
+            margin-bottom: 4px;
+        }
+
+        .item-defaut {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .item-count {
+            background: #2563eb;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #333;
+            font-size: 22px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #9ca3af;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .install-prompt {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .install-prompt.show {
+            display: flex;
+        }
+
+        .install-prompt button {
+            background: white;
+            color: #059669;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="install-prompt" class="install-prompt">
+            <div>
+                <strong>📱 Installer l'application</strong>
+                <div style="font-size: 13px; margin-top: 3px;">Pour un accès rapide depuis votre écran d'accueil</div>
+            </div>
+            <button onclick="installApp()">Installer</button>
+        </div>
+
+        <div class="header">
+            <h1>📊 Compteur de Rebuts</h1>
+            <p>Collecte et suivi des défauts par référence</p>
+        </div>
+
+        <div class="card">
+            <h2>Ajouter un Rebut</h2>
+            
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('predefined')">Prédéfini</button>
+                <button class="tab-btn" onclick="switchTab('custom')">Personnalisé</button>
+            </div>
+
+            <div id="tab-predefined" class="tab-content active">
+                <div class="form-group">
+                    <label for="reference">Référence</label>
+                    <select id="reference" onchange="loadDefauts()">
+                        <option value="">Sélectionner une référence...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="defaut">Type de défaut</label>
+                    <select id="defaut">
+                        <option value="">Sélectionner un défaut...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantité</label>
+                    <input type="number" id="quantity" value="1" min="1">
+                </div>
+
+                <button class="btn btn-primary" onclick="addRebut()">➕ Ajouter le Rebut</button>
+            </div>
+
+            <div id="tab-custom" class="tab-content">
+                <div class="form-group">
+                    <label for="custom-reference">Référence personnalisée</label>
+                    <input type="text" id="custom-reference" placeholder="Ex: 1234567">
+                </div>
+
+                <div class="form-group">
+                    <label for="custom-defaut">Défaut personnalisé</label>
+                    <input type="text" id="custom-defaut" placeholder="Ex: Rayure">
+                </div>
+
+                <div class="form-group">
+                    <label for="custom-quantity">Quantité</label>
+                    <input type="number" id="custom-quantity" value="1" min="1">
+                </div>
+
+                <button class="btn btn-primary" onclick="addCustomRebut()">➕ Ajouter le Rebut</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Statistiques</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-rebuts">0</div>
+                    <div class="stat-label">Total Rebuts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-types">0</div>
+                    <div class="stat-label">Types Différents</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Rebuts Collectés</h2>
+            <div id="rebuts-list" class="item-list">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                    </svg>
+                    <p>Aucun rebut collecté</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <button class="btn btn-success" onclick="showBilan()">📋 Voir le Bilan</button>
+            <button class="btn btn-secondary" onclick="exportData()">💾 Exporter les Données</button>
+            <button class="btn btn-secondary" onclick="clearAll()">🗑️ Réinitialiser</button>
+        </div>
+    </div>
+
+    <div id="bilan-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📋 Bilan des Rebuts</h3>
+                <button class="close-btn" onclick="closeBilan()">×</button>
+            </div>
+            <div id="bilan-content"></div>
+            <button class="btn btn-primary" onclick="copyBilan()">📋 Copier le Bilan</button>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker enregistré'))
+                    .catch(err => console.log('Erreur Service Worker:', err));
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('install-prompt').classList.add('show');
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('App installée');
+                    }
+                    deferredPrompt = null;
+                    document.getElementById('install-prompt').classList.remove('show');
+                });
+            }
+        }
+
+        // Données de classification
+        const classificationData = {
+            "1010756": ["Ø 20,68", "Ø 20,9 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "2.9", "Oxy finition", "Battement op30", "Ø 35,43 maxi", "Non identifié", "casse outils", "réglage"],
+            "1010431": ["Ø43", "changement plaquette", "CMZ froid", "Non identifié", "Ømaxi", "Ø70", "choc", "casse outils", "réglage", "Ø114", "Ø 12", "Hauteur", "autres", "Pattes"],
+            "1010736": ["Casse", "diam116", "diam50", "Non identifié", "Autre", "diam90", "DU"],
+            "1570088": ["Non identifié", "Choc", "Planeite face", "diam67,8", "Mal montee", "Casse outil", "Assemblage NOK", "diam80", "Autres", "Reglage", "DU", "Ebauche NOK", "Ebavurage NOK", "decrochement", "Vibrations", "Diam43,25", "Casse Taraud", "Ht 13,18", "Diam100,48", "Diam17", "Outil mal montée", "Diam118,6", "Diam61,6", "Casse outil 7,02", "Ht 9,2", "Diam80", "149.39", "ASSY Valve", "ASSY Bushing", "Loca 100,6"],
+            "1010836": ["Diametre 67,6", "Hauteur 23,35", "Diametre 58", "Hauteur 42,85", "Diametre 80", "Hauteur 25,35", "Diametre 70", "Hauteur 8,42", "Diametre 65,8", "Changement plaquettes", "casse outils", "Reglage", "Hauteur de 2", "Chocs", "Autres", "Non identifier"],
+            "1570090": ["Non identifié", "Choc", "Planeite face", "diam67,8", "Mal montee", "Casse outil", "Assemblage NOK", "diam80", "Autres", "Reglage", "DU", "Ebauche NOK", "Ebavurage NOK", "decrochement", "Vibrations"],
+            "1010381": ["Non identifié", "Autres", "chocs", "Casse outil", "loca", "Ø12,42", "Panne", "Ø72,10", "Hauteur", "Casse T8", "Colerette nc", "réglage", "Marque copeau"],
+            "1010591": ["Non identifié", "Autres", "Hauteur 11,65", "Ø104,98", "Mal montee", "Casse outil", "Copeaux"],
+            "1010345": ["Non identifié", "Autres", "Vibration", "PFL", "réglage", "Casse outil"],
+            "1570082": ["Non identifié", "Autres", "Ø72,41", "Copeaux", "réglage", "Casse outil"],
+            "1010352": ["Chocs", "Casse outil", "Réglage", "Autres", "Non identifié"],
+            "1010837": ["Ø58", "Ø60", "Ø80", "Hauteur23,75", "Hauteur25,35", "Hauteur42,85", "Changement plaquettes", "casse outils", "Reglage", "Chocs", "Autres", "Non identifier"],
+            "1010350": ["Non identifié", "Chocs", "Casse outil", "Ø23,07", "Ø98,25", "Hauteur11,4", "Ø56", "Réglage", "Autres"],
+            "1010357": ["Non identifié", "Chocs", "Casse outil", "Autres", "Changement plaquettes", "Hauteur", "Réglage"],
+            "1010838": ["Diametre 67,6", "Hauteur 23,35", "Diametre 58", "Hauteur 42,85", "Diametre 80", "Hauteur 25,35", "Diametre 70", "Hauteur 8,42", "Diametre 65,8", "Changement plaquettes", "casse outils", "Reglage", "Hauteur de 2", "Chocs", "Autres", "Non identifier"],
+            "1010745": ["Ø 40,57 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "Oxy finition", "Battement op30", "Non identifié", "casse outils", "réglage"],
+            "1010757": ["Ø 20,68", "Ø 20,9 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "Oxy finition", "Battement op30", "Ø 35,43 maxi", "Non identifié", "casse outils", "réglage"],
+            "1010747": ["Ø 40,57 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "2.9", "Oxy finition", "Battement op30", "Non identifié", "casse outils", "réglage"],
+            "1010742": ["Ø 40,57 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "2.9", "Oxy finition", "Battement op30", "Non identifié", "casse outils", "réglage"],
+            "1010839": ["Ø58", "Ø60", "Ø80", "Hauteur23,75", "Hauteur25,35", "Hauteur42,85", "Changement plaquettes", "casse outils", "Reglage", "Chocs", "Autres", "Non identifier"],
+            "1010743": ["Ø 40,57 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "2.9", "Oxy finition", "Battement op30", "Non identifié", "casse outils", "réglage"],
+            "1010432": ["Ø43", "changement plaquette", "CMZ froid", "Non identifié", "Ømaxi", "Ø70", "choc", "casse outils", "réglage", "Ø114", "Ø 12", "Hauteur", "autres", "Pattes"],
+            "1010744": ["Ø 40,57 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "2.9", "Oxy finition", "Battement op30", "Non identifié", "casse outils", "réglage"],
+            "1010748": ["Ø 40,57 maxi", "Ø179,1", "Chocs usinage", "Chocs finition", "2.9", "Oxy finition", "Battement op30", "Non identifié", "casse outils", "réglage"],
+            "1010355": ["Non identifié", "Chocs", "Casse outil", "Autres", "Changement plaquettes", "Hauteur", "Réglage"]
+        };
+
+        // Stockage local
+        let rebuts = JSON.parse(localStorage.getItem('rebuts')) || [];
+
+        // Initialisation
+        function init() {
+            loadReferences();
+            updateDisplay();
+        }
+
+        function loadReferences() {
+            const select = document.getElementById('reference');
+            const references = Object.keys(classificationData).sort();
+            
+            references.forEach(ref => {
+                const option = document.createElement('option');
+                option.value = ref;
+                option.textContent = ref;
+                select.appendChild(option);
+            });
+        }
+
+        function loadDefauts() {
+            const reference = document.getElementById('reference').value;
+            const defautSelect = document.getElementById('defaut');
+            
+            defautSelect.innerHTML = '<option value="">Sélectionner un défaut...</option>';
+            
+            if (reference && classificationData[reference]) {
+                classificationData[reference].forEach(defaut => {
+                    if (defaut) {
+                        const option = document.createElement('option');
+                        option.value = defaut;
+                        option.textContent = defaut;
+                        defautSelect.appendChild(option);
+                    }
+                });
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tab === 'predefined') {
+                document.querySelector('.tab-btn:first-child').classList.add('active');
+                document.getElementById('tab-predefined').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:last-child').classList.add('active');
+                document.getElementById('tab-custom').classList.add('active');
+            }
+        }
+
+        function addRebut() {
+            const reference = document.getElementById('reference').value;
+            const defaut = document.getElementById('defaut').value;
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+
+            if (!reference || !defaut) {
+                alert('Veuillez sélectionner une référence et un défaut');
+                return;
+            }
+
+            addToRebuts(reference, defaut, quantity);
+        }
+
+        function addCustomRebut() {
+            const reference = document.getElementById('custom-reference').value.trim();
+            const defaut = document.getElementById('custom-defaut').value.trim();
+            const quantity = parseInt(document.getElementById('custom-quantity').value) || 1;
+
+            if (!reference || !defaut) {
+                alert('Veuillez renseigner une référence et un défaut');
+                return;
+            }
+
+            addToRebuts(reference, defaut, quantity);
+            
+            document.getElementById('custom-reference').value = '';
+            document.getElementById('custom-defaut').value = '';
+            document.getElementById('custom-quantity').value = '1';
+        }
+
+        function addToRebuts(reference, defaut, quantity) {
+            const key = `${reference}|${defaut}`;
+            const existing = rebuts.find(r => r.key === key);
+
+            if (existing) {
+                existing.count += quantity;
+            } else {
+                rebuts.push({
+                    key: key,
+                    reference: reference,
+                    defaut: defaut,
+                    count: quantity,
+                    timestamp: new Date().toISOString()
+                });
+            }
+
+            localStorage.setItem('rebuts', JSON.stringify(rebuts));
+            updateDisplay();
+            showNotification('✓ Rebut ajouté !');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #10b981;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+                z-index: 2000;
+                font-weight: 600;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        function updateDisplay() {
+            const listContainer = document.getElementById('rebuts-list');
+            const totalRebuts = document.getElementById('total-rebuts');
+            const totalTypes = document.getElementById('total-types');
+
+            if (rebuts.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                        <p>Aucun rebut collecté</p>
+                    </div>
+                `;
+                totalRebuts.textContent = '0';
+                totalTypes.textContent = '0';
+                return;
+            }
+
+            const total = rebuts.reduce((sum, r) => sum + r.count, 0);
+            totalRebuts.textContent = total;
+            totalTypes.textContent = rebuts.length;
+
+            listContainer.innerHTML = rebuts
+                .sort((a, b) => b.count - a.count)
+                .map(r => `
+                    <div class="item">
+                        <div class="item-info">
+                            <div class="item-ref">${r.reference}</div>
+                            <div class="item-defaut">${r.defaut}</div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <span class="item-count">${r.count}</span>
+                            <button class="btn btn-danger" onclick="deleteRebut('${r.key}')">×</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function deleteRebut(key) {
+            if (confirm('Supprimer ce rebut ?')) {
+                rebuts = rebuts.filter(r => r.key !== key);
+                localStorage.setItem('rebuts', JSON.stringify(rebuts));
+                updateDisplay();
+            }
+        }
+
+        function showBilan() {
+            const modal = document.getElementById('bilan-modal');
+            const content = document.getElementById('bilan-content');
+
+            const date = new Date().toLocaleString('fr-FR');
+            const total = rebuts.reduce((sum, r) => sum + r.count, 0);
+
+            const byReference = {};
+            rebuts.forEach(r => {
+                if (!byReference[r.reference]) {
+                    byReference[r.reference] = [];
+                }
+                byReference[r.reference].push(r);
+            });
+
+            let html = `
+                <div style="margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 12px;">
+                    <strong>Date :</strong> ${date}<br>
+                    <strong>Total rebuts :</strong> ${total}<br>
+                    <strong>Nombre de types :</strong> ${rebuts.length}
+                </div>
+            `;
+
+            Object.keys(byReference).sort().forEach(ref => {
+                const items = byReference[ref];
+                const refTotal = items.reduce((sum, r) => sum + r.count, 0);
+                
+                html += `
+                    <div style="margin-bottom: 20px; border-left: 4px solid #2563eb; padding-left: 15px;">
+                        <h4 style="color: #2563eb; margin-bottom: 10px;">Référence ${ref} (${refTotal} rebuts)</h4>
+                        <div style="margin-left: 15px;">
+                `;
+                
+                items.sort((a, b) => b.count - a.count).forEach(r => {
+                    html += `<div style="margin-bottom: 5px;">• ${r.defaut} : <strong>${r.count}</strong></div>`;
+                });
+                
+                html += `</div></div>`;
+            });
+
+            content.innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        function closeBilan() {
+            document.getElementById('bilan-modal').classList.remove('active');
+        }
+
+        function copyBilan() {
+            const date = new Date().toLocaleString('fr-FR');
+            const total = rebuts.reduce((sum, r) => sum + r.count, 0);
+
+            let text = `BILAN DES REBUTS\n`;
+            text += `Date : ${date}\n`;
+            text += `Total rebuts : ${total}\n`;
+            text += `Nombre de types : ${rebuts.length}\n\n`;
+
+            const byReference = {};
+            rebuts.forEach(r => {
+                if (!byReference[r.reference]) {
+                    byReference[r.reference] = [];
+                }
+                byReference[r.reference].push(r);
+            });
+
+            Object.keys(byReference).sort().forEach(ref => {
+                const items = byReference[ref];
+                const refTotal = items.reduce((sum, r) => sum + r.count, 0);
+                
+                text += `\nRéférence ${ref} (${refTotal} rebuts)\n`;
+                text += `${'='.repeat(40)}\n`;
+                
+                items.sort((a, b) => b.count - a.count).forEach(r => {
+                    text += `  • ${r.defaut} : ${r.count}\n`;
+                });
+            });
+
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('✓ Bilan copié !');
+            });
+        }
+
+        function exportData() {
+            const date = new Date().toISOString().split('T')[0];
+            const filename = `rebuts_${date}.json`;
+            
+            const dataStr = JSON.stringify(rebuts, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            
+            showNotification('✓ Données exportées !');
+        }
+
+        function clearAll() {
+            if (confirm('⚠️ Êtes-vous sûr de vouloir supprimer toutes les données ?')) {
+                rebuts = [];
+                localStorage.setItem('rebuts', JSON.stringify(rebuts));
+                updateDisplay();
+                showNotification('✓ Données effacées !');
+            }
+        }
+
+        window.onload = init;
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
